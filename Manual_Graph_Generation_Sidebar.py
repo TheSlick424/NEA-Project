@@ -273,7 +273,7 @@ class AddEdgeFrame(tk.Frame):
             if char not in "0123456789":
                 integers = False
         for char in self.entry_weight.get():
-            if char not in "0123456789":
+            if char not in "0123456789.":
                 integers = False
 
         if integers:
