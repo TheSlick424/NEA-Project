@@ -45,7 +45,7 @@ class GenerateRandomGraphSidebar(tk.Frame):
             else:
                 message_box("Error", "Enter An Integer Between 2-1000", "error")
         else:
-            message_box("Error", "Enter An Integer", "error")
+            message_box("Error", "Enter A Positive Integer", "error")
 
     def finalise_setup(self):
         shortest_path = []
