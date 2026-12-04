@@ -265,7 +265,18 @@ class AddEdgeFrame(tk.Frame):
         self.label = parent.label
 
     def add_edge(self):
-        if isinstance(self.entry_node1.get(), int) and isinstance(self.entry_node2.get(), int) and isinstance(self.entry_weight.get(), int):
+        integers = True
+        for char in self.entry_node1.get():
+            if char not in "0123456789":
+                integers = False
+        for char in self.entry_node2.get():
+            if char not in "0123456789":
+                integers = False
+        for char in self.entry_weight.get():
+            if char not in "0123456789":
+                integers = False
+
+        if integers:
             node1 = f"Node {int(self.entry_node1.get())}"
             node2 = f"Node {int(self.entry_node2.get())}"
             if node1 in node_dict.keys() and node2 in node_dict.keys() and node1 != node2 and float(self.entry_weight.get()) > 0:
