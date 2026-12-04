@@ -1,5 +1,6 @@
 import tkinter as tk
 import math
+from pygame.display import message_box
 from Dictionaries import node_dict, node_dict_copy, THE_path
 
 class GenerateRandomGraphSidebar(tk.Frame):
@@ -32,8 +33,19 @@ class GenerateRandomGraphSidebar(tk.Frame):
         self.finalise_setup_button.grid(row= 3, column= 0, sticky= "nsew")
 
     def generate_random_graph(self):
-        nodes = int(self.entry.get())
-        self.canvas.generate_random_graph(nodes)
+        integer = True
+        for char in self.entry.get():
+            if char not in "0123456789":
+                integer = False
+
+        if integer:
+            nodes = int(self.entry.get())
+            if 2 <= nodes <= 1000:
+                self.canvas.generate_random_graph(nodes)
+            else:
+                message_box("Error", "Enter An Integer Between 2-1000", "error")
+        else:
+            message_box("Error", "Enter An Integer", "error")
 
     def finalise_setup(self):
         shortest_path = []
