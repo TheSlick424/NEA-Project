@@ -1,7 +1,6 @@
 import tkinter as tk
-
+from pygame.display import message_box
 from Dictionaries import node_dict, THE_path, node_dict_copy
-
 
 class ManualGraphSidebar(tk.Frame):
     def __init__(self, parent, canvas_frame):
@@ -58,10 +57,13 @@ class ManualGraphSidebar(tk.Frame):
     def add_node(self):
         self.label['text'] = "Click To Add Node"
         self.parent.bind("<Button-1>", self.add_single_node)
+        self.adding_node = AddNode(self)
+        self.adding_node.grid(row= 0, column= 0, rowspan= 4, columnspan= 2, sticky= "nsew")
 
     def add_single_node(self, event):
         self.canvas.add_node(event)
         self.parent.unbind("<Button-1>")
+        self.adding_node.destroy()
         self.listbox.insert("end", f"Node {self.canvas.node_count}")
         self.label['text'] = "Generate Manual Graph"
 
@@ -206,6 +208,14 @@ class ManualGraphSidebar(tk.Frame):
         self.finalising_setup = AStarAlgorithmFrame(self, self.canvas, explanations, visuals)
         self.finalising_setup.grid(row=0, column=0, rowspan=6, columnspan=2, sticky="nsew")
 
+class AddNode(tk.Frame):
+    def __init__(self, parent):
+        super().__init__(parent, bg= "red4")
+
+        self.label = tk.Label(self, text= "Click Anywhere On Canvas",
+                              font= ("Helvetica", 20), bg= "red4", fg= "white")
+        self.label.place(relx= 0.5, rely= 0.5, anchor= "center")
+
 class AddEdgeFrame(tk.Frame):
     def __init__(self, parent, canvas_frame):
         super().__init__(parent, bg="red4")
@@ -218,6 +228,7 @@ class AddEdgeFrame(tk.Frame):
         self.rowconfigure(3, weight=1)
         self.columnconfigure(0, weight=1)
         self.columnconfigure(1, weight=1)
+        self.grid_propagate(False)
 
         self.label_node1 = tk.Label(self, text="Node 1:", font=("Helvetica", 20), bg="red4")
         self.label_node1.grid(row=0, column=0)
@@ -237,19 +248,40 @@ class AddEdgeFrame(tk.Frame):
         self.entry_weight = tk.Entry(self, font=("Helvetica", 20))
         self.entry_weight.grid(row=2, column=1)
 
-        self.add_edge_button = tk.Button(self, text="Add Edge", font=("Helvetica", 20), bg="DarkGreen",
+        self.frame = tk.Frame(self, bg= "red4")
+        self.frame.grid(row= 3, column=0, columnspan= 2, sticky= "nsew")
+        self.frame.columnconfigure(0, weight= 1)
+        self.frame.columnconfigure(1, weight= 1)
+        self.frame.rowconfigure(0, weight= 1)
+
+        self.add_edge_button = tk.Button(self.frame, text="Add Edge", font=("Helvetica", 20), bg="DarkGreen",
                                          command=self.add_edge)
-        self.add_edge_button.grid(row=3, column=0, columnspan=2)
+        self.add_edge_button.grid(row= 0, column= 0)
+
+        self.cancel_button = tk.Button(self.frame, text= "Cancel", font= ("Helvetica", 20), bg= "red4",
+                                       command= self.destroy)
+        self.cancel_button.grid(row= 0, column= 1)
 
         self.label = parent.label
 
     def add_edge(self):
-        self.canvas.add_edge(int(self.entry_node1.get()),
-                             int(self.entry_node2.get()),
-                             int(self.entry_weight.get()))
-        self.label["text"] = "Generate Manual Graph"
-        self.destroy()
-
+        if isinstance(self.entry_node1.get(), int) and isinstance(self.entry_node2.get(), int) and isinstance(self.entry_weight.get(), int):
+            node1 = f"Node {int(self.entry_node1.get())}"
+            node2 = f"Node {int(self.entry_node2.get())}"
+            if node1 in node_dict.keys() and node2 in node_dict.keys() and node1 != node2 and float(self.entry_weight.get()) > 0:
+                self.canvas.add_edge(int(self.entry_node1.get()),
+                                     int(self.entry_node2.get()),
+                                     float(self.entry_weight.get()))
+                self.label["text"] = "Generate Manual Graph"
+                self.destroy()
+            elif node1 not in node_dict.keys():
+                message_box("Error", f"{node1} does not exist", "error")
+            elif node2 not in node_dict.keys():
+                message_box("Error", f"{node2} does not exist", "error")
+            elif float(self.entry_weight.get()) <= 0:
+                message_box("Error", "Weight must be greater than 0", "error")
+        else:
+            message_box("Error", "Only Enter Numbers", "error")
 
 class RemoveNodeFrame(tk.Frame):
     def __init__(self, parent, canvas_frame):
@@ -257,24 +289,31 @@ class RemoveNodeFrame(tk.Frame):
 
         self.canvas = canvas_frame
 
+        self.rowconfigure(0, weight= 1)
+        self.columnconfigure(0, weight= 1)
+        self.columnconfigure(1, weight= 1)
+        self.grid_propagate(False)
+
         self.button = tk.Button(self, text="Remove Node", font=("Helvetica", 20), bg="red4",
                                 command=self.remove_node)
-        self.button.place(relx=0.5, rely=0.5, anchor="center")
+        self.button.grid(row= 0, column= 0)
+
+        self.cancel = tk.Button(self, text= "Cancel", font= ("Helvetica", 20), bg= "red4",
+                                command= self.destroy)
+        self.cancel.grid(row= 0, column= 1)
 
         self.listbox = parent.listbox
         self.label = parent.label
 
     def remove_node(self):
-        if self.listbox.curselection():
+        if len(self.listbox.curselection()) == 1:
             self.canvas.remove_node(self.listbox.get(self.listbox.curselection()))
             self.listbox.delete(self.listbox.curselection())
             self.label["text"] = "Generate Manual Graph"
             self.listbox.selection_clear(0, tk.END)
             self.destroy()
-        else:
-            self.label["text"] = "Generate Manual Graph"
-            self.destroy()
-
+        elif len(self.listbox.curselection()) != 1:
+            message_box("Error", "Select 1 Node To Remove", "error")
 
 class RemoveEdgeFrame(tk.Frame):
     def __init__(self, parent, canvas_frame):
@@ -282,26 +321,35 @@ class RemoveEdgeFrame(tk.Frame):
 
         self.canvas = canvas_frame
 
+        self.rowconfigure(0, weight= 1)
+        self.columnconfigure(0, weight= 1)
+        self.columnconfigure(1, weight= 1)
+
         self.button = tk.Button(self, text="Remove Edge", font=("Helvetica", 20), bg="red4",
                                 command=self.remove_edge)
-        self.button.place(relx=0.5, rely=0.5, anchor="center")
+        self.button.grid(row= 0, column=0)
+
+        self.cancel = tk.Button(self, text= "Cancel", font= ("Helvetica", 20), bg= "red4",
+                                command= self.destroy)
+        self.cancel.grid(row= 0, column= 1)
 
         self.listbox = parent.listbox
         self.label = parent.label
 
     def remove_edge(self):
-        if self.listbox.curselection():
-            arr = []
-            for value in self.listbox.curselection():
-                arr.append(self.listbox.get(value))
+        arr = []
+        for value in self.listbox.curselection():
+            arr.append(self.listbox.get(value))
 
+        if len(arr) == 2 and arr[0] in node_dict[arr[1]]["Neighbours"].keys():
             self.canvas.remove_edge(arr)
             self.label["text"] = "Generate Manual Graph"
             self.listbox.selection_clear(0, tk.END)
             self.destroy()
-        else:
-            self.label["text"] = "Generate Manual Graph"
-            self.destroy()
+        elif len(arr) != 2:
+            message_box("Error", "Select 2 Nodes", "error")
+        elif arr[0] not in node_dict[arr[1]]["Neighbours"].keys():
+            message_box("Error", f"{arr[0]} And {arr[1]} Are Not Connected", "error")
 
 
 class SetStartNodeFrame(tk.Frame):
@@ -310,23 +358,29 @@ class SetStartNodeFrame(tk.Frame):
 
         self.canvas = canvas_frame
 
+        self.rowconfigure(0, weight= 1)
+        self.columnconfigure(0, weight= 1)
+        self.columnconfigure(1, weight= 1)
+
         self.set_start_node_button = tk.Button(self, text="Set Start Node", font=("Helvetica", 20), bg="gold2",
                                                command=self.set_start_node)
-        self.set_start_node_button.place(relx=0.5, rely=0.5, anchor="center")
+        self.set_start_node_button.grid(row= 0, column= 0)
+
+        self.cancel = tk.Button(self, text= "Cancel", font= ("Helvetica", 20), bg= "red4",
+                                command= self.destroy)
+        self.cancel.grid(row= 0, column= 1)
 
         self.listbox = parent.listbox
         self.label = parent.label
 
     def set_start_node(self):
-        if self.listbox.curselection():
+        if len(self.listbox.curselection()) == 1:
             self.canvas.set_start_node(self.listbox.get(self.listbox.curselection()))
             self.label["text"] = "Generate Manual Graph"
             self.listbox.selection_clear(0, tk.END)
             self.destroy()
-        else:
-            self.label["text"] = "Generate Manual Graph"
-            self.destroy()
-
+        elif len(self.listbox.curselection()) != 1:
+            message_box("Error", "Select 1 Node", "error")
 
 class SetEndNodeFrame(tk.Frame):
     def __init__(self, parent, canvas_frame):
@@ -334,23 +388,29 @@ class SetEndNodeFrame(tk.Frame):
 
         self.canvas = canvas_frame
 
+        self.rowconfigure(0, weight= 1)
+        self.columnconfigure(0, weight= 1)
+        self.columnconfigure(1, weight= 1)
+
         self.set_end_node_button = tk.Button(self, text="Set End Node", font=("Helvetica", 20), bg="orange3",
                                              command=self.set_end_node)
-        self.set_end_node_button.place(relx=0.5, rely=0.5, anchor="center")
+        self.set_end_node_button.grid(row= 0, column= 0)
+
+        self.cancel = tk.Button(self, text= "Cancel", font= ("Helvetica", 20), bg= "red4",
+                                command= self.destroy)
+        self.cancel.grid(row= 0, column= 1)
 
         self.listbox = parent.listbox
         self.label = parent.label
 
     def set_end_node(self):
-        if self.listbox.curselection():
+        if len(self.listbox.curselection()) == 1:
             self.canvas.set_end_node(self.listbox.get(self.listbox.curselection()))
             self.label["text"] = "Generate Manual Graph"
             self.listbox.selection_clear(0, tk.END)
             self.destroy()
-        else:
-            self.label["text"] = "Generate Manual Graph"
-            self.destroy()
-
+        elif len(self.listbox.curselection()) != 1:
+            message_box("Error", "Select 1 Node", "error")
 
 class AStarAlgorithmFrame(tk.Frame):
     def __init__(self, parent, canvas_frame, explanations, visuals):

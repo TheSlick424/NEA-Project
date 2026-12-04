@@ -15,6 +15,9 @@ class MainScreen(tk.Tk):
         self.rowconfigure(0, weight=1)
         self.grid_propagate(False)
 
+        self.start_frame = StartFrame(self)
+        self.start_frame.grid(row= 0, column= 1, sticky= "nsew")
+
         self.canvas = CanvasFrame(self)
         self.canvas.grid(row=0, column=0, sticky="nsew")
 
@@ -49,3 +52,11 @@ class MainScreen(tk.Tk):
         self.canvas.canvas.delete("all")
         self.a_star_vs_dijkstra_menu = AStarVsDijkstra(self)
         self.a_star_vs_dijkstra_menu.grid(row= 0, column= 0, columnspan= 2, sticky= "nsew")
+
+class StartFrame(tk.Frame):
+    def __init__(self, parent):
+        super().__init__(parent, bg= "red4")
+
+        self.label = tk.Label(self, text= "Select Option In Menu To Begin", font= ("Helvetica", 20),
+                              bg= "red4")
+        self.label.place(relx= 0.5, rely= 0.5, anchor= "center")
