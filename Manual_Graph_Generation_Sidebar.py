@@ -61,11 +61,12 @@ class ManualGraphSidebar(tk.Frame):
         self.adding_node.grid(row= 0, column= 0, rowspan= 4, columnspan= 2, sticky= "nsew")
 
     def add_single_node(self, event):
-        self.canvas.add_node(event)
-        self.parent.unbind("<Button-1>")
-        self.adding_node.destroy()
-        self.listbox.insert("end", f"Node {self.canvas.node_count}")
-        self.label['text'] = "Generate Manual Graph"
+        if event.x_root <= self.canvas.winfo_width() and event.y_root <= self.canvas.winfo_height():
+            self.canvas.add_node(event)
+            self.parent.unbind("<Button-1>")
+            self.adding_node.destroy()
+            self.listbox.insert("end", f"Node {self.canvas.node_count}")
+            self.label['text'] = "Generate Manual Graph"
 
     def add_edge(self):
         self.edge = AddEdgeFrame(self, self.canvas)
@@ -214,7 +215,10 @@ class AddNode(tk.Frame):
 
         self.label = tk.Label(self, text= "Click Anywhere On Canvas",
                               font= ("Helvetica", 20), bg= "red4", fg= "white")
-        self.label.place(relx= 0.5, rely= 0.5, anchor= "center")
+        self.label.place(relx= 0.5, rely= 0.3, anchor= "center")
+
+        self.cancel = tk.Button(self, text= "Cancel", font= ("Helvetica", 20), bg= "red4", command= self.destroy)
+        self.cancel.place(relx= 0.5, rely= 0.6, anchor= "center")
 
 class AddEdgeFrame(tk.Frame):
     def __init__(self, parent, canvas_frame):
@@ -279,7 +283,8 @@ class AddEdgeFrame(tk.Frame):
         if integers:
             node1 = f"Node {int(self.entry_node1.get())}"
             node2 = f"Node {int(self.entry_node2.get())}"
-            if node1 in node_dict.keys() and node2 in node_dict.keys() and node1 != node2 and float(self.entry_weight.get()) > 0:
+            if node1 in node_dict.keys() and node2 in node_dict.keys() and node1 != node2 and float(self.entry_weight.get()) > 0\
+                    and node1 not in node_dict[node2]["Neighbours"].keys() and node2 not in node_dict[node1]["Neighbours"].keys():
                 self.canvas.add_edge(int(self.entry_node1.get()),
                                      int(self.entry_node2.get()),
                                      float(self.entry_weight.get()))
@@ -291,6 +296,10 @@ class AddEdgeFrame(tk.Frame):
                 message_box("Error", f"{node2} does not exist", "error")
             elif float(self.entry_weight.get()) <= 0:
                 message_box("Error", "Weight must be greater than 0", "error")
+            elif node1 == node2:
+                message_box("Error", "Enter 2 Different Nodes", "error")
+            elif node1 in node_dict[node2]["Neighbours"].keys():
+                message_box("Error", f"{node1} And {node2} Are Already Connected", "error")
         else:
             message_box("Error", "Only Enter Numbers", "error")
 
@@ -361,7 +370,6 @@ class RemoveEdgeFrame(tk.Frame):
             message_box("Error", "Select 2 Nodes", "error")
         elif arr[0] not in node_dict[arr[1]]["Neighbours"].keys():
             message_box("Error", f"{arr[0]} And {arr[1]} Are Not Connected", "error")
-
 
 class SetStartNodeFrame(tk.Frame):
     def __init__(self, parent, canvas_frame):

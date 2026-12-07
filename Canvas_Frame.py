@@ -7,6 +7,8 @@ class CanvasFrame(tk.Frame):
     def __init__(self, parent):
         super().__init__(parent)
 
+        self.parent = parent
+
         self.canvas = tk.Canvas(self, bg = "black")
         self.canvas.pack(fill= "both", expand = True)
 
