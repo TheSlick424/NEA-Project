@@ -180,7 +180,7 @@ class AStarAlgorithmFrame(tk.Frame):
         self.explanations = explanations
         self.visuals = visuals
 
-        self.textbox = tk.Text(self, wrap=tk.WORD, font=("Helvetica", 15))
+        self.textbox = tk.Text(self, wrap=tk.WORD, font=("Helvetica", 15), state= "disabled")
         self.textbox.grid(row=0, column=0, columnspan=2, sticky="nsew")
 
         self.label = tk.Label(self, text="Speed:", font=("Helvetica", 20), bg="red4", fg="white")
@@ -205,8 +205,10 @@ class AStarAlgorithmFrame(tk.Frame):
     def run_visuals_automatic(self, explanations, visuals, index, speed):
         if index < len(explanations):
             if explanations[index] is not None:
+                self.textbox.configure(state= "normal")
                 self.textbox.insert(tk.END, explanations[index])
                 self.textbox.see(tk.END)
+                self.textbox.configure(state= "disabled")
 
             if visuals[index] is not None:
                 if visuals[index][0] == "New shortest node":
@@ -231,8 +233,10 @@ class AStarAlgorithmFrame(tk.Frame):
     def run_visuals_manual(self, explanations, visuals, index):
         if index < len(explanations):
             if explanations[index] is not None:
+                self.textbox.configure(state= "normal")
                 self.textbox.insert(tk.END, explanations[index])
                 self.textbox.see(tk.END)
+                self.textbox.configure(state= "disabled")
 
             if visuals[index] is not None:
                 if visuals[index][0] == "New shortest node":
