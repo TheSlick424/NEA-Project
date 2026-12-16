@@ -84,7 +84,11 @@ class CanvasFrame(tk.Frame):
         xcoord2 = node_dict[f"Node {node2}"]["x"]
         ycoord2 = node_dict[f"Node {node2}"]["y"]
 
+        text_x = (xcoord1 + xcoord2) / 2
+        text_y = (ycoord1 + ycoord2) / 2
+
         self.canvas.create_line(xcoord1, ycoord1, xcoord2, ycoord2, fill = "brown4", width = size)
+        self.canvas.create_text(text_x, text_y, text= weight, font= ("Helvetica", 20), fill= "white", tags= "1")
 
         if node_dict[f"Node {node1}"]["Start"]:
             self.canvas.create_oval(xcoord1 - 25, ycoord1 - 25, xcoord1 + 25, ycoord1 + 25, fill = "Dark Green",
@@ -131,7 +135,14 @@ class CanvasFrame(tk.Frame):
         xcoord2 = node_dict[node2]["x"]
         ycoord2 = node_dict[node2]["y"]
 
+        text_x = (xcoord1 + xcoord2) / 2
+        text_y = (ycoord1 + ycoord2) / 2
+
         self.canvas.create_line(xcoord1, ycoord1, xcoord2, ycoord2, fill = "black", width = 10)
+        text = self.canvas.create_text(text_x, text_y, text= node_dict[node1]["Neighbours"][node2], font= ("Helvetica", 20),
+                                fill= "black")
+        bbox = self.canvas.bbox(text)
+        self.canvas.create_rectangle(bbox, outline= "black", fill= "black", width= 10)
 
         if node_dict[node1]["Start"]:
             self.canvas.create_oval(xcoord1 - 25, ycoord1 - 25, xcoord1 + 25, ycoord1 + 25, fill = "Dark Green",
