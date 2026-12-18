@@ -272,42 +272,50 @@ class AddEdgeFrame(tk.Frame):
 
     def add_edge(self):
         integers = True
-        for char in self.entry_node1.get():
-            if char not in "0123456789":
-                integers = False
-        for char in self.entry_node2.get():
-            if char not in "0123456789":
-                integers = False
-        for char in self.entry_weight.get():
-            if char not in "0123456789.":
-                integers = False
+        empty = False
 
-        if integers:
-            node1 = f"Node {int(self.entry_node1.get())}"
-            node2 = f"Node {int(self.entry_node2.get())}"
-            if node1 in node_dict.keys() and node2 in node_dict.keys() and node1 != node2 and float(self.entry_weight.get()) > 0\
-                    and node1 not in node_dict[node2]["Neighbours"].keys() and node2 not in node_dict[node1]["Neighbours"].keys():
-                self.canvas.add_edge(int(self.entry_node1.get()),
-                                     int(self.entry_node2.get()),
-                                     float(self.entry_weight.get()))
-                self.label["text"] = "Generate Manual Graph"
-                self.destroy()
-            elif node1 not in node_dict.keys():
-                message_box("Error", f"{node1} does not exist", "error")
-            elif node2 not in node_dict.keys():
-                message_box("Error", f"{node2} does not exist", "error")
-            elif float(self.entry_weight.get()) <= 0:
-                message_box("Error", "Weight must be greater than 0", "error")
-            elif node1 == node2:
-                message_box("Error", "Enter 2 Different Nodes", "error")
-            elif node1 in node_dict[node2]["Neighbours"].keys():
-                edit_edge = messagebox.askyesno("Edit Edge", "Do you want to change the weight of the edge?")
-                if edit_edge:
+        if len(self.entry_node1.get()) > 0 and len(self.entry_node2.get()) > 0 and len(self.entry_weight.get()) > 0:
+            for char in self.entry_node1.get():
+                if char not in "0123456789":
+                    integers = False
+            for char in self.entry_node2.get():
+                if char not in "0123456789":
+                    integers = False
+            for char in self.entry_weight.get():
+                if char not in "0123456789.":
+                    integers = False
+        else:
+            empty = True
+
+        if not empty:
+            if integers:
+                node1 = f"Node {int(self.entry_node1.get())}"
+                node2 = f"Node {int(self.entry_node2.get())}"
+                if node1 in node_dict.keys() and node2 in node_dict.keys() and node1 != node2 and float(self.entry_weight.get()) > 0\
+                        and node1 not in node_dict[node2]["Neighbours"].keys() and node2 not in node_dict[node1]["Neighbours"].keys():
                     self.canvas.add_edge(int(self.entry_node1.get()),
                                          int(self.entry_node2.get()),
                                          float(self.entry_weight.get()))
+                    self.label["text"] = "Generate Manual Graph"
+                    self.destroy()
+                elif node1 not in node_dict.keys():
+                    message_box("Error", f"{node1} does not exist", "error")
+                elif node2 not in node_dict.keys():
+                    message_box("Error", f"{node2} does not exist", "error")
+                elif float(self.entry_weight.get()) <= 0:
+                    message_box("Error", "Weight must be greater than 0", "error")
+                elif node1 == node2:
+                    message_box("Error", "Enter 2 Different Nodes", "error")
+                elif node1 in node_dict[node2]["Neighbours"].keys():
+                    edit_edge = messagebox.askyesno("Edit Edge", "Do you want to change the weight of the edge?")
+                    if edit_edge:
+                        self.canvas.add_edge(int(self.entry_node1.get()),
+                                             int(self.entry_node2.get()),
+                                             float(self.entry_weight.get()))
+            else:
+                message_box("Error", "Only Enter Integers (Except Weight)", "error")
         else:
-            message_box("Error", "Only Enter Numbers", "error")
+            message_box("Error", "Enter Numbers", "error")
 
 class RemoveNodeFrame(tk.Frame):
     def __init__(self, parent, canvas_frame):

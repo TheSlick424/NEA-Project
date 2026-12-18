@@ -34,11 +34,16 @@ class GenerateRandomGraphSidebar(tk.Frame):
 
     def generate_random_graph(self):
         integer = True
-        for char in self.entry.get():
-            if char not in "0123456789":
-                integer = False
+        empty = False
 
-        if integer:
+        if len(self.entry.get()) > 0:
+            for char in self.entry.get():
+                if char not in "0123456789":
+                    integer = False
+        else:
+            empty = True
+
+        if integer and not empty:
             nodes = int(self.entry.get())
             if 2 <= nodes <= 1000:
                 self.canvas.generate_random_graph(nodes)
