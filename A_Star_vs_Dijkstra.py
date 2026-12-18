@@ -1,5 +1,6 @@
 import tkinter as tk
 import math
+from pygame.display import message_box
 from Dictionaries import THE_path_a_star, THE_path_dijkstra, node_dict_a_star, \
     node_dict_a_star_copy, node_dict_dijkstra, node_dict_dijkstra_copy
 from random import choice, randint
@@ -44,288 +45,313 @@ class AStarVsDijkstra(tk.Frame):
                                                command=self.run_simulation)
         self.run_simulation_button.grid(row=3, column=1)
 
+        self.number_nodes_label = tk.Label(self, text= "Number Of Nodes (500 Recommended):", font= ("Helvetica", 20), bg= "red4")
+        self.number_nodes_label.place(relx= 0.35, rely= 0.8)
+
+        self.number_nodes_entry = tk.Entry(self, font= ("Helvetica", 20), bg= "SteelBlue1",
+                                           width= 15)
+        self.number_nodes_entry.place(relx= 0.43, rely= 0.9)
+
     def generate_graphs(self):
-        node_dict_a_star.clear()
-        node_dict_a_star_copy.clear()
-        node_dict_dijkstra.clear()
-        node_dict_dijkstra_copy.clear()
-        self.canvas_a_star.delete("all")
-        self.canvas_dijkstra.delete("all")
+        integer = True
+        empty = False
 
-        canvas_width = self.canvas_a_star.winfo_width()
-        canvas_height = self.canvas_a_star.winfo_height()
+        if len(self.number_nodes_entry.get()) > 0:
+            for char in self.number_nodes_entry.get():
+                if char not in "0123456789":
+                    integer = False
+        else:
+            empty = True
 
-        cols = math.ceil(math.sqrt(500 * canvas_width / canvas_height))
-        rows = math.ceil(500 / cols)
+        if integer and not empty:
+            nodes = int(self.number_nodes_entry.get())
+            if nodes < 2 or nodes > 1000:
+                message_box("Error", "Enter An Integer Between 2-1000", "error")
+        else:
+            message_box("Error", "Enter A Positive Integer", "error")
 
-        nodes_per_row = 500 // rows
-        extra_nodes = 500 % rows
-        row_nodes = [nodes_per_row for _ in range(rows)]
+        if integer and not empty:
+            node_dict_a_star.clear()
+            node_dict_a_star_copy.clear()
+            node_dict_dijkstra.clear()
+            node_dict_dijkstra_copy.clear()
+            self.canvas_a_star.delete("all")
+            self.canvas_dijkstra.delete("all")
 
-        for row in range(rows):
-            if extra_nodes == 0:
-                break
-            else:
-                if row < extra_nodes:
-                    row_nodes[row] += 1
+            canvas_width = self.canvas_a_star.winfo_width()
+            canvas_height = self.canvas_a_star.winfo_height()
 
-        node_count = 1
-        for row in range(rows):
-            x_spacing = canvas_width / row_nodes[row]
-            y_spacing = canvas_height / rows
-            self.node_size = y_spacing / 1.5
-            if self.node_size > 100:
-                self.node_size = 100
+            cols = math.ceil(math.sqrt(int(self.number_nodes_entry.get()) * canvas_width / canvas_height))
+            rows = math.ceil(int(self.number_nodes_entry.get()) / cols)
 
-            for node in range(row_nodes[row]):
-                x_coord = (node + 0.2) * x_spacing + randint(-math.floor(x_spacing * 0.1), math.floor(x_spacing * 0.1))
-                y_coord = y_spacing * (row + (0.2)) + randint(-math.floor(y_spacing * 0.1), math.floor(y_spacing * 0.1))
+            nodes_per_row = int(self.number_nodes_entry.get()) // rows
+            extra_nodes = int(self.number_nodes_entry.get()) % rows
+            row_nodes = [nodes_per_row for _ in range(rows)]
 
-                if node_count == 1:
-                    node_dict_a_star[f"Node {node_count}"] = {"x": x_coord + self.node_size / 2,
-                                                       "y": y_coord + self.node_size / 2,
-                                                       "row": row,
-                                                       "column": node,
-                                                       "Start": True,
-                                                       "End": False,
-                                                       "Heuristic": 0,
-                                                       "Neighbours": {},
-                                                       "Checked": False}
-                    node_dict_a_star_copy[f"Node {node_count}"] = {"x": x_coord + self.node_size / 2,
-                                                            "y": y_coord + self.node_size / 2,
-                                                            "row": row,
-                                                            "column": node,
-                                                            "Start": True,
-                                                            "End": False,
-                                                            "Heuristic": 0,
-                                                            "Neighbours": {},
-                                                            "Checked": False}
-                    node_dict_dijkstra[f"Node {node_count}"] = {"x": x_coord + self.node_size / 2,
-                                                              "y": y_coord + self.node_size / 2,
-                                                              "row": row,
-                                                              "column": node,
-                                                              "Start": True,
-                                                              "End": False,
-                                                              "Heuristic": 0,
-                                                              "Neighbours": {},
-                                                              "Checked": False}
-                    node_dict_dijkstra_copy[f"Node {node_count}"] = {"x": x_coord + self.node_size / 2,
-                                                                   "y": y_coord + self.node_size / 2,
-                                                                   "row": row,
-                                                                   "column": node,
-                                                                   "Start": True,
-                                                                   "End": False,
-                                                                   "Heuristic": 0,
-                                                                   "Neighbours": {},
-                                                                   "Checked": False}
-                elif node_count == 500:
-                    node_dict_a_star[f"Node {node_count}"] = {"x": x_coord + self.node_size / 2,
-                                                       "y": y_coord + self.node_size / 2,
-                                                       "row": row,
-                                                       "column": node,
-                                                       "Start": False,
-                                                       "End": True,
-                                                       "Heuristic": 0,
-                                                       "Neighbours": {},
-                                                       "Checked": False}
-                    node_dict_a_star_copy[f"Node {node_count}"] = {"x": x_coord + self.node_size / 2,
-                                                            "y": y_coord + self.node_size / 2,
-                                                            "row": row,
-                                                            "column": node,
-                                                            "Start": False,
-                                                            "End": True,
-                                                            "Heuristic": 0,
-                                                            "Neighbours": {},
-                                                            "Checked": False}
-                    node_dict_dijkstra[f"Node {node_count}"] = {"x": x_coord + self.node_size / 2,
-                                                              "y": y_coord + self.node_size / 2,
-                                                              "row": row,
-                                                              "column": node,
-                                                              "Start": False,
-                                                              "End": True,
-                                                              "Heuristic": 0,
-                                                              "Neighbours": {},
-                                                              "Checked": False}
-                    node_dict_dijkstra_copy[f"Node {node_count}"] = {"x": x_coord + self.node_size / 2,
-                                                                   "y": y_coord + self.node_size / 2,
-                                                                   "row": row,
-                                                                   "column": node,
-                                                                   "Start": False,
-                                                                   "End": True,
-                                                                   "Heuristic": 0,
-                                                                   "Neighbours": {},
-                                                                   "Checked": False}
+            for row in range(rows):
+                if extra_nodes == 0:
+                    break
                 else:
-                    node_dict_a_star[f"Node {node_count}"] = {"x": x_coord + self.node_size / 2,
-                                                       "y": y_coord + self.node_size / 2,
-                                                       "row": row,
-                                                       "column": node,
-                                                       "Start": False,
-                                                       "End": False,
-                                                       "Heuristic": 0,
-                                                       "Neighbours": {},
-                                                       "Checked": False}
-                    node_dict_a_star_copy[f"Node {node_count}"] = {"x": x_coord + self.node_size / 2,
-                                                            "y": y_coord + self.node_size / 2,
-                                                            "row": row,
-                                                            "column": node,
-                                                            "Start": False,
-                                                            "End": False,
-                                                            "Heuristic": 0,
-                                                            "Neighbours": {},
-                                                            "Checked": False}
-                    node_dict_dijkstra[f"Node {node_count}"] = {"x": x_coord + self.node_size / 2,
-                                                              "y": y_coord + self.node_size / 2,
-                                                              "row": row,
-                                                              "column": node,
-                                                              "Start": False,
-                                                              "End": False,
-                                                              "Heuristic": 0,
-                                                              "Neighbours": {},
-                                                              "Checked": False}
-                    node_dict_dijkstra_copy[f"Node {node_count}"] = {"x": x_coord + self.node_size / 2,
-                                                                   "y": y_coord + self.node_size / 2,
-                                                                   "row": row,
-                                                                   "column": node,
-                                                                   "Start": False,
-                                                                   "End": False,
-                                                                   "Heuristic": 0,
-                                                                   "Neighbours": {},
-                                                                   "Checked": False}
-                node_count += 1
+                    if row < extra_nodes:
+                        row_nodes[row] += 1
 
-        for node in node_dict_a_star:
-            if node[5:] != 500:
-                node_dict_a_star[node]["Heuristic"] = math.ceil(
-                    math.sqrt((node_dict_a_star["Node 500"]["x"] - node_dict_a_star[node]["x"]) ** 2 +
-                              (node_dict_a_star["Node 500"]["y"] - node_dict_a_star[node]["y"]) ** 2))
+            node_count = 1
+            for row in range(rows):
+                x_spacing = canvas_width / row_nodes[row]
+                y_spacing = canvas_height / rows
+                self.node_size = y_spacing / 1.5
+                if self.node_size > 100:
+                    self.node_size = 100
 
-        for node in node_dict_a_star:
-            edges = randint(1, 7)
+                for node in range(row_nodes[row]):
+                    x_coord = (node + 0.2) * x_spacing + randint(-math.floor(x_spacing * 0.1), math.floor(x_spacing * 0.1))
+                    y_coord = y_spacing * (row + (0.2)) + randint(-math.floor(y_spacing * 0.1), math.floor(y_spacing * 0.1))
 
-            close_nodes = [int(node[5:]) - 1, int(node[5:]) + 1, int(node[5:]) + cols, int(node[5:]) - cols,
-                           int(node[5:]) + cols - 1, int(node[5:]) + cols + 1, int(node[5:]) - cols - 1,
-                           int(node[5:]) - cols + 1, int(node[5:]) + cols - 2, int(node[5:]) + cols + 2]
+                    if node_count == 1:
+                        node_dict_a_star[f"Node {node_count}"] = {"x": x_coord + self.node_size / 2,
+                                                           "y": y_coord + self.node_size / 2,
+                                                           "row": row,
+                                                           "column": node,
+                                                           "Start": True,
+                                                           "End": False,
+                                                           "Heuristic": 0,
+                                                           "Neighbours": {},
+                                                           "Checked": False}
+                        node_dict_a_star_copy[f"Node {node_count}"] = {"x": x_coord + self.node_size / 2,
+                                                                "y": y_coord + self.node_size / 2,
+                                                                "row": row,
+                                                                "column": node,
+                                                                "Start": True,
+                                                                "End": False,
+                                                                "Heuristic": 0,
+                                                                "Neighbours": {},
+                                                                "Checked": False}
+                        node_dict_dijkstra[f"Node {node_count}"] = {"x": x_coord + self.node_size / 2,
+                                                                  "y": y_coord + self.node_size / 2,
+                                                                  "row": row,
+                                                                  "column": node,
+                                                                  "Start": True,
+                                                                  "End": False,
+                                                                  "Heuristic": 0,
+                                                                  "Neighbours": {},
+                                                                  "Checked": False}
+                        node_dict_dijkstra_copy[f"Node {node_count}"] = {"x": x_coord + self.node_size / 2,
+                                                                       "y": y_coord + self.node_size / 2,
+                                                                       "row": row,
+                                                                       "column": node,
+                                                                       "Start": True,
+                                                                       "End": False,
+                                                                       "Heuristic": 0,
+                                                                       "Neighbours": {},
+                                                                       "Checked": False}
+                    elif node_count == int(self.number_nodes_entry.get()):
+                        node_dict_a_star[f"Node {node_count}"] = {"x": x_coord + self.node_size / 2,
+                                                           "y": y_coord + self.node_size / 2,
+                                                           "row": row,
+                                                           "column": node,
+                                                           "Start": False,
+                                                           "End": True,
+                                                           "Heuristic": 0,
+                                                           "Neighbours": {},
+                                                           "Checked": False}
+                        node_dict_a_star_copy[f"Node {node_count}"] = {"x": x_coord + self.node_size / 2,
+                                                                "y": y_coord + self.node_size / 2,
+                                                                "row": row,
+                                                                "column": node,
+                                                                "Start": False,
+                                                                "End": True,
+                                                                "Heuristic": 0,
+                                                                "Neighbours": {},
+                                                                "Checked": False}
+                        node_dict_dijkstra[f"Node {node_count}"] = {"x": x_coord + self.node_size / 2,
+                                                                  "y": y_coord + self.node_size / 2,
+                                                                  "row": row,
+                                                                  "column": node,
+                                                                  "Start": False,
+                                                                  "End": True,
+                                                                  "Heuristic": 0,
+                                                                  "Neighbours": {},
+                                                                  "Checked": False}
+                        node_dict_dijkstra_copy[f"Node {node_count}"] = {"x": x_coord + self.node_size / 2,
+                                                                       "y": y_coord + self.node_size / 2,
+                                                                       "row": row,
+                                                                       "column": node,
+                                                                       "Start": False,
+                                                                       "End": True,
+                                                                       "Heuristic": 0,
+                                                                       "Neighbours": {},
+                                                                       "Checked": False}
+                    else:
+                        node_dict_a_star[f"Node {node_count}"] = {"x": x_coord + self.node_size / 2,
+                                                           "y": y_coord + self.node_size / 2,
+                                                           "row": row,
+                                                           "column": node,
+                                                           "Start": False,
+                                                           "End": False,
+                                                           "Heuristic": 0,
+                                                           "Neighbours": {},
+                                                           "Checked": False}
+                        node_dict_a_star_copy[f"Node {node_count}"] = {"x": x_coord + self.node_size / 2,
+                                                                "y": y_coord + self.node_size / 2,
+                                                                "row": row,
+                                                                "column": node,
+                                                                "Start": False,
+                                                                "End": False,
+                                                                "Heuristic": 0,
+                                                                "Neighbours": {},
+                                                                "Checked": False}
+                        node_dict_dijkstra[f"Node {node_count}"] = {"x": x_coord + self.node_size / 2,
+                                                                  "y": y_coord + self.node_size / 2,
+                                                                  "row": row,
+                                                                  "column": node,
+                                                                  "Start": False,
+                                                                  "End": False,
+                                                                  "Heuristic": 0,
+                                                                  "Neighbours": {},
+                                                                  "Checked": False}
+                        node_dict_dijkstra_copy[f"Node {node_count}"] = {"x": x_coord + self.node_size / 2,
+                                                                       "y": y_coord + self.node_size / 2,
+                                                                       "row": row,
+                                                                       "column": node,
+                                                                       "Start": False,
+                                                                       "End": False,
+                                                                       "Heuristic": 0,
+                                                                       "Neighbours": {},
+                                                                       "Checked": False}
+                    node_count += 1
 
-            colour = self.calculate_colour(node_dict_a_star[node]["Heuristic"])
+            for node in node_dict_a_star:
+                if node[5:] != int(self.number_nodes_entry.get()):
+                    node_dict_a_star[node]["Heuristic"] = math.ceil(
+                        math.sqrt((node_dict_a_star[f"Node {int(self.number_nodes_entry.get())}"]["x"] - node_dict_a_star[node]["x"]) ** 2 +
+                                  (node_dict_a_star[f"Node {int(self.number_nodes_entry.get())}"]["y"] - node_dict_a_star[node]["y"]) ** 2))
 
-            for i in range(edges + 1):
-                connected_node = choice(close_nodes)
-                while int(connected_node) < 1 or int(connected_node) > 500 or connected_node in node_dict_a_star[node][
-                    "Neighbours"] \
-                        or (node_dict_a_star[node]["row"] == node_dict_a_star[f"Node {connected_node}"]["row"] and max(int(node[5:]),
-                                                                                                         int(connected_node)) - min(
-                    int(node[5:]), int(connected_node)) != 1) \
-                        or (max(int(node_dict_a_star[node]["row"]), int(node_dict_a_star[f"Node {connected_node}"]["row"])) - min(
-                    int(node_dict_a_star[node]["row"]),
-                    int(node_dict_a_star[f"Node {connected_node}"]["row"])) > 1) \
-                        or (
-                        max(int(node_dict_a_star[node]["column"]), int(node_dict_a_star[f"Node {connected_node}"]["column"])) - min(
-                    int(node_dict_a_star[node]["column"]),
-                    int(node_dict_a_star[f"Node {connected_node}"]["column"])) > 1):
+            for node in node_dict_a_star:
+                edges = randint(1, 7)
+
+                close_nodes = [int(node[5:]) - 1, int(node[5:]) + 1, int(node[5:]) + cols, int(node[5:]) - cols,
+                               int(node[5:]) + cols - 1, int(node[5:]) + cols + 1, int(node[5:]) - cols - 1,
+                               int(node[5:]) - cols + 1, int(node[5:]) + cols - 2, int(node[5:]) + cols + 2]
+
+                colour = self.calculate_colour(node_dict_a_star[node]["Heuristic"])
+
+                for i in range(edges + 1):
                     connected_node = choice(close_nodes)
-
-                weight = math.ceil(math.sqrt((node_dict_a_star[node]["x"] - node_dict_a_star[f"Node {connected_node}"]["x"]) ** 2 +
-                                             (node_dict_a_star[node]["y"] - node_dict_a_star[f"Node {connected_node}"]["y"]) ** 2))
-
-                node_dict_a_star[node]["Neighbours"][f"Node {connected_node}"] = weight
-                node_dict_a_star_copy[node]["Neighbours"][f"Node {connected_node}"] = weight
-                node_dict_a_star[f"Node {connected_node}"]["Neighbours"][node] = weight
-                node_dict_a_star_copy[f"Node {connected_node}"]["Neighbours"][node] = weight
-                node_dict_dijkstra[node]["Neighbours"][f"Node {connected_node}"] = weight
-                node_dict_dijkstra_copy[node]["Neighbours"][f"Node {connected_node}"] = weight
-                node_dict_dijkstra[f"Node {connected_node}"]["Neighbours"][node] = weight
-                node_dict_dijkstra_copy[f"Node {connected_node}"]["Neighbours"][node] = weight
-
-                x_coord1 = node_dict_a_star[node]["x"]
-                y_coord1 = node_dict_a_star[node]["y"]
-                x_coord2 = node_dict_a_star[f"Node {connected_node}"]["x"]
-                y_coord2 = node_dict_a_star[f"Node {connected_node}"]["y"]
-
-                self.canvas_a_star.create_line(x_coord1, y_coord1, x_coord2, y_coord2, fill="gray50",
-                                        width=self.node_size / 20)
-                self.canvas_dijkstra.create_line(x_coord1, y_coord1, x_coord2, y_coord2, fill="gray50",
-                                               width=self.node_size / 20)
-
-                if node_dict_a_star[node]["Start"]:
-                    self.canvas_a_star.create_oval(x_coord1 - self.node_size / 2, y_coord1 - self.node_size / 2,
-                                            x_coord1 + self.node_size / 2, y_coord1 + self.node_size / 2,
-                                            fill="DarkGreen", outline="green")
-                    self.canvas_a_star.create_text(x_coord1, y_coord1, text=node[5:],
-                                            font=("Helvetica", math.floor(self.node_size / 2.5)),
-                                            fill="black")
-                    self.canvas_dijkstra.create_oval(x_coord1 - self.node_size / 2, y_coord1 - self.node_size / 2,
-                                                   x_coord1 + self.node_size / 2, y_coord1 + self.node_size / 2,
-                                                   fill="DarkGreen", outline="green")
-                    self.canvas_dijkstra.create_text(x_coord1, y_coord1, text=node[5:],
-                                                   font=("Helvetica", math.floor(self.node_size / 2.5)),
-                                                   fill="black")
-                elif node_dict_a_star[node]["End"]:
-                    self.canvas_a_star.create_oval(x_coord1 - self.node_size / 2, y_coord1 - self.node_size / 2,
-                                            x_coord1 + self.node_size / 2, y_coord1 + self.node_size / 2,
-                                            fill="purple4", outline="purple4")
-                    self.canvas_a_star.create_text(x_coord1, y_coord1, text=node[5:],
-                                            font=("Helvetica", math.floor(self.node_size / 2.5)),
-                                            fill="white")
-                    self.canvas_dijkstra.create_oval(x_coord1 - self.node_size / 2, y_coord1 - self.node_size / 2,
-                                                   x_coord1 + self.node_size / 2, y_coord1 + self.node_size / 2,
-                                                   fill="purple4", outline="purple4")
-                    self.canvas_dijkstra.create_text(x_coord1, y_coord1, text=node[5:],
-                                                   font=("Helvetica", math.floor(self.node_size / 2.5)),
-                                                   fill="white")
-                else:
-                    self.canvas_a_star.create_oval(x_coord1 - self.node_size / 2, y_coord1 - self.node_size / 2,
-                                            x_coord1 + self.node_size / 2, y_coord1 + self.node_size / 2,
-                                            fill=colour, outline=colour)
-                    self.canvas_a_star.create_text(x_coord1, y_coord1, text=node[5:],
-                                            font=("Helvetica", math.floor(self.node_size / 2.5)),
-                                            fill="black")
-                    self.canvas_dijkstra.create_oval(x_coord1 - self.node_size / 2, y_coord1 - self.node_size / 2,
-                                                   x_coord1 + self.node_size / 2, y_coord1 + self.node_size / 2,
-                                                   fill=colour, outline=colour)
-                    self.canvas_dijkstra.create_text(x_coord1, y_coord1, text=node[5:],
-                                                   font=("Helvetica", math.floor(self.node_size / 2.5)),
-                                                   fill="black")
-
-                if node_dict_a_star[f"Node {connected_node}"]["Start"]:
-                    self.canvas_a_star.create_oval(x_coord2 - self.node_size / 2, y_coord2 - self.node_size / 2,
-                                            x_coord2 + self.node_size / 2, y_coord2 + self.node_size / 2,
-                                            fill="DarkGreen", outline="green")
-                    self.canvas_a_star.create_text(x_coord2, y_coord2, text=connected_node,
-                                            font=("Helvetica", math.floor(self.node_size / 2.5)),
-                                            fill="black")
-                    self.canvas_dijkstra.create_oval(x_coord2 - self.node_size / 2, y_coord2 - self.node_size / 2,
-                                                   x_coord2 + self.node_size / 2, y_coord2 + self.node_size / 2,
-                                                   fill="DarkGreen", outline="green")
-                    self.canvas_dijkstra.create_text(x_coord2, y_coord2, text=connected_node,
-                                                   font=("Helvetica", math.floor(self.node_size / 2.5)),
-                                                   fill="black")
-                elif node_dict_a_star[f"Node {connected_node}"]["End"]:
-                    self.canvas_a_star.create_oval(x_coord2 - self.node_size / 2, y_coord2 - self.node_size / 2,
-                                            x_coord2 + self.node_size / 2, y_coord2 + self.node_size / 2,
-                                            fill="purple4", outline="purple4")
-                    self.canvas_a_star.create_text(x_coord2, y_coord2, text=connected_node,
-                                            font=("Helvetica", math.floor(self.node_size / 2.5)),
-                                            fill="white")
-                    self.canvas_dijkstra.create_oval(x_coord2 - self.node_size / 2, y_coord2 - self.node_size / 2,
-                                                   x_coord2 + self.node_size / 2, y_coord2 + self.node_size / 2,
-                                                   fill="purple4", outline="purple4")
-                    self.canvas_dijkstra.create_text(x_coord2, y_coord2, text=connected_node,
-                                                   font=("Helvetica", math.floor(self.node_size / 2.5)),
-                                                   fill="white")
-                else:
-                    self.canvas_a_star.create_oval(x_coord2 - self.node_size / 2, y_coord2 - self.node_size / 2,
-                                            x_coord2 + self.node_size / 2, y_coord2 + self.node_size / 2,
-                                            fill=colour, outline=colour)
-                    self.canvas_a_star.create_text(x_coord2, y_coord2, text=connected_node,
-                                            font=("Helvetica", math.floor(self.node_size / 2.5)),
-                                            fill="black")
-                    self.canvas_dijkstra.create_oval(x_coord2 - self.node_size / 2, y_coord2 - self.node_size / 2,
-                                                   x_coord2 + self.node_size / 2, y_coord2 + self.node_size / 2,
-                                                   fill=colour, outline=colour)
-                    self.canvas_dijkstra.create_text(x_coord2, y_coord2, text=connected_node,
-                                                   font=("Helvetica", math.floor(self.node_size / 2.5)),
-                                                   fill="black")
+                    while int(connected_node) < 1 or int(connected_node) > int(self.number_nodes_entry.get()) or connected_node in node_dict_a_star[node][
+                        "Neighbours"] \
+                            or (node_dict_a_star[node]["row"] == node_dict_a_star[f"Node {connected_node}"]["row"] and max(int(node[5:]),
+                                                                                                             int(connected_node)) - min(
+                        int(node[5:]), int(connected_node)) != 1) \
+                            or (max(int(node_dict_a_star[node]["row"]), int(node_dict_a_star[f"Node {connected_node}"]["row"])) - min(
+                        int(node_dict_a_star[node]["row"]),
+                        int(node_dict_a_star[f"Node {connected_node}"]["row"])) > 1) \
+                            or (
+                            max(int(node_dict_a_star[node]["column"]), int(node_dict_a_star[f"Node {connected_node}"]["column"])) - min(
+                        int(node_dict_a_star[node]["column"]),
+                        int(node_dict_a_star[f"Node {connected_node}"]["column"])) > 1):
+                        connected_node = choice(close_nodes)
+        
+                    weight = math.ceil(math.sqrt((node_dict_a_star[node]["x"] - node_dict_a_star[f"Node {connected_node}"]["x"]) ** 2 +
+                                                 (node_dict_a_star[node]["y"] - node_dict_a_star[f"Node {connected_node}"]["y"]) ** 2))
+        
+                    node_dict_a_star[node]["Neighbours"][f"Node {connected_node}"] = weight
+                    node_dict_a_star_copy[node]["Neighbours"][f"Node {connected_node}"] = weight
+                    node_dict_a_star[f"Node {connected_node}"]["Neighbours"][node] = weight
+                    node_dict_a_star_copy[f"Node {connected_node}"]["Neighbours"][node] = weight
+                    node_dict_dijkstra[node]["Neighbours"][f"Node {connected_node}"] = weight
+                    node_dict_dijkstra_copy[node]["Neighbours"][f"Node {connected_node}"] = weight
+                    node_dict_dijkstra[f"Node {connected_node}"]["Neighbours"][node] = weight
+                    node_dict_dijkstra_copy[f"Node {connected_node}"]["Neighbours"][node] = weight
+        
+                    x_coord1 = node_dict_a_star[node]["x"]
+                    y_coord1 = node_dict_a_star[node]["y"]
+                    x_coord2 = node_dict_a_star[f"Node {connected_node}"]["x"]
+                    y_coord2 = node_dict_a_star[f"Node {connected_node}"]["y"]
+        
+                    self.canvas_a_star.create_line(x_coord1, y_coord1, x_coord2, y_coord2, fill="gray50",
+                                            width=self.node_size / 20)
+                    self.canvas_dijkstra.create_line(x_coord1, y_coord1, x_coord2, y_coord2, fill="gray50",
+                                                   width=self.node_size / 20)
+        
+                    if node_dict_a_star[node]["Start"]:
+                        self.canvas_a_star.create_oval(x_coord1 - self.node_size / 2, y_coord1 - self.node_size / 2,
+                                                x_coord1 + self.node_size / 2, y_coord1 + self.node_size / 2,
+                                                fill="DarkGreen", outline="green")
+                        self.canvas_a_star.create_text(x_coord1, y_coord1, text=node[5:],
+                                                font=("Helvetica", math.floor(self.node_size / 2.5)),
+                                                fill="black")
+                        self.canvas_dijkstra.create_oval(x_coord1 - self.node_size / 2, y_coord1 - self.node_size / 2,
+                                                       x_coord1 + self.node_size / 2, y_coord1 + self.node_size / 2,
+                                                       fill="DarkGreen", outline="green")
+                        self.canvas_dijkstra.create_text(x_coord1, y_coord1, text=node[5:],
+                                                       font=("Helvetica", math.floor(self.node_size / 2.5)),
+                                                       fill="black")
+                    elif node_dict_a_star[node]["End"]:
+                        self.canvas_a_star.create_oval(x_coord1 - self.node_size / 2, y_coord1 - self.node_size / 2,
+                                                x_coord1 + self.node_size / 2, y_coord1 + self.node_size / 2,
+                                                fill="purple4", outline="purple4")
+                        self.canvas_a_star.create_text(x_coord1, y_coord1, text=node[5:],
+                                                font=("Helvetica", math.floor(self.node_size / 2.5)),
+                                                fill="white")
+                        self.canvas_dijkstra.create_oval(x_coord1 - self.node_size / 2, y_coord1 - self.node_size / 2,
+                                                       x_coord1 + self.node_size / 2, y_coord1 + self.node_size / 2,
+                                                       fill="purple4", outline="purple4")
+                        self.canvas_dijkstra.create_text(x_coord1, y_coord1, text=node[5:],
+                                                       font=("Helvetica", math.floor(self.node_size / 2.5)),
+                                                       fill="white")
+                    else:
+                        self.canvas_a_star.create_oval(x_coord1 - self.node_size / 2, y_coord1 - self.node_size / 2,
+                                                x_coord1 + self.node_size / 2, y_coord1 + self.node_size / 2,
+                                                fill=colour, outline=colour)
+                        self.canvas_a_star.create_text(x_coord1, y_coord1, text=node[5:],
+                                                font=("Helvetica", math.floor(self.node_size / 2.5)),
+                                                fill="black")
+                        self.canvas_dijkstra.create_oval(x_coord1 - self.node_size / 2, y_coord1 - self.node_size / 2,
+                                                       x_coord1 + self.node_size / 2, y_coord1 + self.node_size / 2,
+                                                       fill=colour, outline=colour)
+                        self.canvas_dijkstra.create_text(x_coord1, y_coord1, text=node[5:],
+                                                       font=("Helvetica", math.floor(self.node_size / 2.5)),
+                                                       fill="black")
+        
+                    if node_dict_a_star[f"Node {connected_node}"]["Start"]:
+                        self.canvas_a_star.create_oval(x_coord2 - self.node_size / 2, y_coord2 - self.node_size / 2,
+                                                x_coord2 + self.node_size / 2, y_coord2 + self.node_size / 2,
+                                                fill="DarkGreen", outline="green")
+                        self.canvas_a_star.create_text(x_coord2, y_coord2, text=connected_node,
+                                                font=("Helvetica", math.floor(self.node_size / 2.5)),
+                                                fill="black")
+                        self.canvas_dijkstra.create_oval(x_coord2 - self.node_size / 2, y_coord2 - self.node_size / 2,
+                                                       x_coord2 + self.node_size / 2, y_coord2 + self.node_size / 2,
+                                                       fill="DarkGreen", outline="green")
+                        self.canvas_dijkstra.create_text(x_coord2, y_coord2, text=connected_node,
+                                                       font=("Helvetica", math.floor(self.node_size / 2.5)),
+                                                       fill="black")
+                    elif node_dict_a_star[f"Node {connected_node}"]["End"]:
+                        self.canvas_a_star.create_oval(x_coord2 - self.node_size / 2, y_coord2 - self.node_size / 2,
+                                                x_coord2 + self.node_size / 2, y_coord2 + self.node_size / 2,
+                                                fill="purple4", outline="purple4")
+                        self.canvas_a_star.create_text(x_coord2, y_coord2, text=connected_node,
+                                                font=("Helvetica", math.floor(self.node_size / 2.5)),
+                                                fill="white")
+                        self.canvas_dijkstra.create_oval(x_coord2 - self.node_size / 2, y_coord2 - self.node_size / 2,
+                                                       x_coord2 + self.node_size / 2, y_coord2 + self.node_size / 2,
+                                                       fill="purple4", outline="purple4")
+                        self.canvas_dijkstra.create_text(x_coord2, y_coord2, text=connected_node,
+                                                       font=("Helvetica", math.floor(self.node_size / 2.5)),
+                                                       fill="white")
+                    else:
+                        self.canvas_a_star.create_oval(x_coord2 - self.node_size / 2, y_coord2 - self.node_size / 2,
+                                                x_coord2 + self.node_size / 2, y_coord2 + self.node_size / 2,
+                                                fill=colour, outline=colour)
+                        self.canvas_a_star.create_text(x_coord2, y_coord2, text=connected_node,
+                                                font=("Helvetica", math.floor(self.node_size / 2.5)),
+                                                fill="black")
+                        self.canvas_dijkstra.create_oval(x_coord2 - self.node_size / 2, y_coord2 - self.node_size / 2,
+                                                       x_coord2 + self.node_size / 2, y_coord2 + self.node_size / 2,
+                                                       fill=colour, outline=colour)
+                        self.canvas_dijkstra.create_text(x_coord2, y_coord2, text=connected_node,
+                                                       font=("Helvetica", math.floor(self.node_size / 2.5)),
+                                                       fill="black")
 
     def calculate_colour(self, heuristic):
         if heuristic >= (5 / 6) * math.sqrt(self.canvas_a_star.winfo_width() ** 2 + self.canvas_a_star.winfo_height() ** 2):
