@@ -1,5 +1,6 @@
 import tkinter as tk
 from pygame.display import message_box
+from tkinter import messagebox
 import math
 from Dictionaries import node_dict, THE_path, node_dict_copy
 
@@ -31,7 +32,7 @@ class ManualGraphSidebar(tk.Frame):
                                             command=self.remove_node)
         self.remove_node_button.grid(row=1, column=1)
 
-        self.add_edge_button = tk.Button(self, text="Add Edge", font=("Helvetica", 20), bg="DarkGreen",
+        self.add_edge_button = tk.Button(self, text="Add/Edit Edge", font=("Helvetica", 20), bg="DarkGreen",
                                          command=self.add_edge)
         self.add_edge_button.grid(row=2, column=0)
 
@@ -259,7 +260,7 @@ class AddEdgeFrame(tk.Frame):
         self.frame.columnconfigure(1, weight= 1)
         self.frame.rowconfigure(0, weight= 1)
 
-        self.add_edge_button = tk.Button(self.frame, text="Add Edge", font=("Helvetica", 20), bg="DarkGreen",
+        self.add_edge_button = tk.Button(self.frame, text="Add/Edit Edge", font=("Helvetica", 20), bg="DarkGreen",
                                          command=self.add_edge)
         self.add_edge_button.grid(row= 0, column= 0)
 
@@ -300,7 +301,11 @@ class AddEdgeFrame(tk.Frame):
             elif node1 == node2:
                 message_box("Error", "Enter 2 Different Nodes", "error")
             elif node1 in node_dict[node2]["Neighbours"].keys():
-                message_box("Error", f"{node1} And {node2} Are Already Connected", "error")
+                edit_edge = messagebox.askyesno("Edit Edge", "Do you want to change the weight of the edge?")
+                if edit_edge:
+                    self.canvas.add_edge(int(self.entry_node1.get()),
+                                         int(self.entry_node2.get()),
+                                         float(self.entry_weight.get()))
         else:
             message_box("Error", "Only Enter Numbers", "error")
 

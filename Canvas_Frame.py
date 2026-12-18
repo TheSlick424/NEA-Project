@@ -59,50 +59,54 @@ class CanvasFrame(tk.Frame):
         node_dict_copy.pop(node)
 
     def add_edge(self, node1, node2, weight):
-        size = 10
+        if f"Node {node1}" not in node_dict[f"Node {node2}"]["Neighbours"].keys():
+            size = 10
 
-        xcoord1 = node_dict[f"Node {node1}"]["x"]
-        ycoord1 = node_dict[f"Node {node1}"]["y"]
-        xcoord2 = node_dict[f"Node {node2}"]["x"]
-        ycoord2 = node_dict[f"Node {node2}"]["y"]
+            xcoord1 = node_dict[f"Node {node1}"]["x"]
+            ycoord1 = node_dict[f"Node {node1}"]["y"]
+            xcoord2 = node_dict[f"Node {node2}"]["x"]
+            ycoord2 = node_dict[f"Node {node2}"]["y"]
 
-        text_x = (xcoord1 + xcoord2) / 2
-        text_y = (ycoord1 + ycoord2) / 2
+            text_x = (xcoord1 + xcoord2) / 2
+            text_y = (ycoord1 + ycoord2) / 2
 
-        self.canvas.create_line(xcoord1, ycoord1, xcoord2, ycoord2, fill = "brown4", width = size, tags= (f"Node {node1} Node {node2}", f"Node {node2} Node {node1}"))
-        self.canvas.create_text(text_x, text_y, text= weight, font= ("Helvetica", 20), fill= "white", tags= (f"Node {node1} Node {node2} text", f"Node {node2} Node {node1} text"))
+            self.canvas.create_line(xcoord1, ycoord1, xcoord2, ycoord2, fill = "brown4", width = size, tags= (f"Node {node1} Node {node2}", f"Node {node2} Node {node1}"))
+            self.canvas.create_text(text_x, text_y, text= weight, font= ("Helvetica", 20), fill= "white", tags= (f"Node {node1} Node {node2} text", f"Node {node2} Node {node1} text"))
 
-        if node_dict[f"Node {node1}"]["Start"]:
-            self.canvas.create_oval(xcoord1 - 25, ycoord1 - 25, xcoord1 + 25, ycoord1 + 25, fill = "Dark Green",
-                                    outline= "DarkGreen", tags= (f"Node {node1}",))
-            self.canvas.create_text(xcoord1, ycoord1, text=node1,
-                                    font=("Helvetica", 20), tags= (f"Node {node1} text",))
-        elif node_dict[f"Node {node1}"]["End"]:
-            self.canvas.create_oval(xcoord1 - 25, ycoord1 - 25, xcoord1 + 25, ycoord1 + 25, fill="Black",
-                                    outline="Black", tags= (f"Node {node1}",))
-            self.canvas.create_text(xcoord1, ycoord1, text=node1, fill= "white",
-                                    font=("Helvetica", 20), tags= (f"Node {node1} text",))
+            if node_dict[f"Node {node1}"]["Start"]:
+                self.canvas.create_oval(xcoord1 - 25, ycoord1 - 25, xcoord1 + 25, ycoord1 + 25, fill = "Dark Green",
+                                        outline= "DarkGreen", tags= (f"Node {node1}",))
+                self.canvas.create_text(xcoord1, ycoord1, text=node1,
+                                        font=("Helvetica", 20), tags= (f"Node {node1} text",))
+            elif node_dict[f"Node {node1}"]["End"]:
+                self.canvas.create_oval(xcoord1 - 25, ycoord1 - 25, xcoord1 + 25, ycoord1 + 25, fill="Black",
+                                        outline="Black", tags= (f"Node {node1}",))
+                self.canvas.create_text(xcoord1, ycoord1, text=node1, fill= "white",
+                                        font=("Helvetica", 20), tags= (f"Node {node1} text",))
+            else:
+                self.canvas.create_oval(xcoord1 - 25, ycoord1 - 25, xcoord1 + 25, ycoord1 + 25, fill= "red", outline= "red",
+                                        tags= (f"Node {node1}",))
+                self.canvas.create_text(xcoord1, ycoord1, text=node1,
+                                        font=("Helvetica", 20), tags= (f"Node {node1} text",))
+
+            if node_dict[f"Node {node2}"]["Start"]:
+                self.canvas.create_oval(xcoord2 - 25, ycoord2 - 25, xcoord2 + 25, ycoord2 + 25, fill = "Dark Green",
+                                        outline= "DarkGreen", tags= (f"Node {node2}",))
+                self.canvas.create_text(xcoord2, ycoord2, text=node2,
+                                        font=("Helvetica", 20), tags= (f"Node {node2} text",))
+            elif node_dict[f"Node {node2}"]["End"]:
+                self.canvas.create_oval(xcoord2 - 25, ycoord2 - 25, xcoord2 + 25, ycoord2 + 25, fill="Black",
+                                        outline="Black", tags= (f"Node {node2}",))
+                self.canvas.create_text(xcoord2, ycoord2, text=node2, fill= "white",
+                                        font=("Helvetica", 20), tags= (f"Node {node2} text",))
+            else:
+                self.canvas.create_oval(xcoord2 - 25, ycoord2 - 25, xcoord2 + 25, ycoord2 + 25, fill="red",
+                                        outline="red", tags= (f"Node {node2}",))
+                self.canvas.create_text(xcoord2, ycoord2, text=node2,
+                                        font=("Helvetica", 20), tags= (f"Node {node2} text", ))
+
         else:
-            self.canvas.create_oval(xcoord1 - 25, ycoord1 - 25, xcoord1 + 25, ycoord1 + 25, fill= "red", outline= "red",
-                                    tags= (f"Node {node1}",))
-            self.canvas.create_text(xcoord1, ycoord1, text=node1,
-                                    font=("Helvetica", 20), tags= (f"Node {node1} text",))
-
-        if node_dict[f"Node {node2}"]["Start"]:
-            self.canvas.create_oval(xcoord2 - 25, ycoord2 - 25, xcoord2 + 25, ycoord2 + 25, fill = "Dark Green",
-                                    outline= "DarkGreen", tags= (f"Node {node2}",))
-            self.canvas.create_text(xcoord2, ycoord2, text=node2,
-                                    font=("Helvetica", 20), tags= (f"Node {node2} text",))
-        elif node_dict[f"Node {node2}"]["End"]:
-            self.canvas.create_oval(xcoord2 - 25, ycoord2 - 25, xcoord2 + 25, ycoord2 + 25, fill="Black",
-                                    outline="Black", tags= (f"Node {node2}",))
-            self.canvas.create_text(xcoord2, ycoord2, text=node2, fill= "white",
-                                    font=("Helvetica", 20), tags= (f"Node {node2} text",))
-        else:
-            self.canvas.create_oval(xcoord2 - 25, ycoord2 - 25, xcoord2 + 25, ycoord2 + 25, fill="red",
-                                    outline="red", tags= (f"Node {node2}",))
-            self.canvas.create_text(xcoord2, ycoord2, text=node2,
-                                    font=("Helvetica", 20), tags= (f"Node {node2} text", ))
+            self.canvas.itemconfig(f"Node {node1} Node {node2} text", text= weight)
 
         node_dict[f"Node {node1}"]["Neighbours"][f"Node {node2}"] = weight
         node_dict[f"Node {node2}"]["Neighbours"][f"Node {node1}"] = weight
