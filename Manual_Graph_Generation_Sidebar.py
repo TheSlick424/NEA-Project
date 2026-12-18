@@ -407,11 +407,24 @@ class SetStartNodeFrame(tk.Frame):
         self.label = parent.label
 
     def set_start_node(self):
+        start_exists = False
+        for key in node_dict:
+            if node_dict[key]["Start"]:
+                start_exists = True
+
         if len(self.listbox.curselection()) == 1:
-            self.canvas.set_start_node(self.listbox.get(self.listbox.curselection()))
-            self.label["text"] = "Generate Manual Graph"
-            self.listbox.selection_clear(0, tk.END)
-            self.destroy()
+            if not start_exists:
+                self.canvas.set_start_node(self.listbox.get(self.listbox.curselection()))
+                self.label["text"] = "Generate Manual Graph"
+                self.listbox.selection_clear(0, tk.END)
+                self.destroy()
+            else:
+                change_start = messagebox.askyesno("Change Start Node", "Do You Want To Change Start Node?")
+                if change_start:
+                    self.canvas.set_start_node(self.listbox.get(self.listbox.curselection()))
+                    self.label["text"] = "Generate Manual Graph"
+                    self.listbox.selection_clear(0, tk.END)
+                    self.destroy()
         elif len(self.listbox.curselection()) != 1:
             message_box("Error", "Select 1 Node", "error")
 
@@ -437,11 +450,24 @@ class SetEndNodeFrame(tk.Frame):
         self.label = parent.label
 
     def set_end_node(self):
+        end_exists = False
+        for key in node_dict:
+            if node_dict[key]["End"]:
+                end_exists = True
+
         if len(self.listbox.curselection()) == 1:
-            self.canvas.set_end_node(self.listbox.get(self.listbox.curselection()))
-            self.label["text"] = "Generate Manual Graph"
-            self.listbox.selection_clear(0, tk.END)
-            self.destroy()
+            if not end_exists:
+                self.canvas.set_end_node(self.listbox.get(self.listbox.curselection()))
+                self.label["text"] = "Generate Manual Graph"
+                self.listbox.selection_clear(0, tk.END)
+                self.destroy()
+            else:
+                change_end = messagebox.askyesno("Change End Node", "Do You Want To Change End Node?")
+                if change_end:
+                    self.canvas.set_end_node(self.listbox.get(self.listbox.curselection()))
+                    self.label["text"] = "Generate Manual Graph"
+                    self.listbox.selection_clear(0, tk.END)
+                    self.destroy()
         elif len(self.listbox.curselection()) != 1:
             message_box("Error", "Select 1 Node", "error")
 

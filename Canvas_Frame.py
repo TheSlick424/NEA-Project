@@ -126,12 +126,25 @@ class CanvasFrame(tk.Frame):
         del node_dict_copy[node2]["Neighbours"][node1]
 
     def set_start_node(self, node):
+        for key in node_dict:
+            if node_dict[key]["Start"]:
+                self.canvas.itemconfig(key, fill= "red", outline= "red")
+                node_dict[key]["Start"] = False
+                node_dict_copy[key]["Start"] = False
+
         self.canvas.itemconfig(node, fill="DarkGreen", outline= "DarkGreen")
 
         node_dict[node]["Start"] = True
         node_dict_copy[node]["Start"] = True
 
     def set_end_node(self, node):
+        for key in node_dict:
+            if node_dict[key]["End"]:
+                self.canvas.itemconfig(key, fill= "red", outline= "red")
+                self.canvas.itemconfig(f"{key} text", fill= "black")
+                node_dict[key]["End"] = False
+                node_dict_copy[key]["End"] = False
+
         self.canvas.itemconfig(node, fill= "purple4", outline= "purple4")
         self.canvas.itemconfig(f"{node} text", fill= "white")
 
