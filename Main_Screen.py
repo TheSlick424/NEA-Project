@@ -15,6 +15,8 @@ class MainScreen(tk.Tk):
         self.rowconfigure(0, weight=1)
         self.grid_propagate(False)
 
+        self.current_screen = None
+
         self.start_frame = StartFrame(self)
         self.start_frame.grid(row= 0, column= 1, sticky= "nsew")
 
@@ -38,21 +40,38 @@ class MainScreen(tk.Tk):
         self.compare_graph_menu.add_command(label= "A* Algorithm vs Dijkstra's", command= self.a_star_vs_dijkstra)
 
     def manual_graph_sidebar(self):
+        self.clear_screen()
+
         self.canvas.canvas.delete("all")
+        self.canvas.grid(row=0, column=0, sticky="nsew")
         self.generate_manual_graph_sidebar = ManualGraphSidebar(self, self.canvas)
         self.generate_manual_graph_sidebar.grid(row=0, column=1, sticky="nsew")
-        self.canvas.grid(row=0, column=0, sticky="nsew")
+
+        self.current_screen = self.generate_manual_graph_sidebar
 
     def random_graph_sidebar(self):
+        self.clear_screen()
+
         self.canvas.canvas.delete("all")
+        self.canvas.grid(row=0, column=0, sticky="nsew")
         self.generate_random_graph_sidebar = GenerateRandomGraphSidebar(self, self.canvas)
         self.generate_random_graph_sidebar.grid(row=0, column=1, sticky="nsew")
-        self.canvas.grid(row=0, column=0, sticky="nsew")
+
+        self.current_screen = self.generate_random_graph_sidebar
 
     def a_star_vs_dijkstra(self):
+        self.clear_screen()
+
         self.canvas.canvas.delete("all")
         self.a_star_vs_dijkstra_menu = AStarVsDijkstra(self)
         self.a_star_vs_dijkstra_menu.grid(row= 0, column= 0, columnspan= 2, sticky= "nsew")
+
+        self.current_screen = self.a_star_vs_dijkstra_menu
+
+    def clear_screen(self):
+        if self.current_screen is not None:
+            self.current_screen.destroy()
+            self.current_screen = None
 
 class StartFrame(tk.Frame):
     def __init__(self, parent):
