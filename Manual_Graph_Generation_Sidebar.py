@@ -78,7 +78,8 @@ class ManualGraphSidebar(tk.Frame):
     def remove_node(self):
         self.removing_node = RemoveNodeFrame(self, self.canvas)
         self.removing_node.grid(row=1, column=0, rowspan=3, columnspan=2, sticky="nsew")
-        self.label["text"] = "Select 1 Node In List To Remove"
+        self.label["text"] ='''Select 1 Node In List 
+Or Enter Node Number'''
 
     def remove_edge(self):
         self.removing_edge = RemoveEdgeFrame(self, self.canvas)
@@ -324,30 +325,48 @@ class RemoveNodeFrame(tk.Frame):
         self.canvas = canvas_frame
 
         self.rowconfigure(0, weight= 1)
+        self.rowconfigure(1, weight= 1)
         self.columnconfigure(0, weight= 1)
         self.columnconfigure(1, weight= 1)
         self.grid_propagate(False)
 
         self.button = tk.Button(self, text="Remove Node", font=("Helvetica", 20), bg="red4",
                                 command=self.remove_node)
-        self.button.grid(row= 0, column= 0)
+        self.button.grid(row= 1, column= 0)
 
         self.cancel = tk.Button(self, text= "Cancel", font= ("Helvetica", 20), bg= "red4",
                                 command= self.destroy)
-        self.cancel.grid(row= 0, column= 1)
+        self.cancel.grid(row= 1, column= 1)
+
+        self.entry = tk.Entry(self, font= ("Helvetica", 20))
+        self.entry.grid(row= 0, column= 0, columnspan= 2)
 
         self.listbox = parent.listbox
         self.label = parent.label
 
     def remove_node(self):
-        if len(self.listbox.curselection()) == 1:
+        entry = self.entry.get()
+
+        if len(self.listbox.curselection()) == 1 and entry == "":
             self.canvas.remove_node(self.listbox.get(self.listbox.curselection()))
             self.listbox.delete(self.listbox.curselection())
             self.label["text"] = "Generate Manual Graph"
             self.listbox.selection_clear(0, tk.END)
             self.destroy()
-        elif len(self.listbox.curselection()) != 1:
+        elif len(self.listbox.curselection()) != 1 and entry == "":
             message_box("Error", "Select 1 Node To Remove", "error")
+        elif entry != "" and len(self.listbox.curselection()) == 0 and f"Node {entry}" in node_dict.keys():
+            self.canvas.remove_node(f"Node {entry}")
+            for i in range(self.listbox.size()):
+                if self.listbox.get(i) == f"Node {entry}":
+                    self.listbox.delete(i)
+            self.label["text"] = "Generate Manual Graph"
+            self.listbox.selection_clear(0, tk.END)
+            self.destroy()
+        elif entry != "" and len(self.listbox.curselection()) == 0 and f"Node {entry}" not in node_dict.keys():
+            message_box("Error", f"Node {entry} does not exist", "error")
+        elif entry != "" and len(self.listbox.curselection()) != 0 and f"Node {entry}" in node_dict.keys():
+            message_box("Error", "Either Enter Number In Entry OR Select From Listbox", "error")
 
 class RemoveEdgeFrame(tk.Frame):
     def __init__(self, parent, canvas_frame):
