@@ -1,5 +1,6 @@
 import tkinter as tk
 from pygame.display import message_box
+import math
 from Dictionaries import node_dict, THE_path, node_dict_copy
 
 class ManualGraphSidebar(tk.Frame):
@@ -490,7 +491,7 @@ class AStarAlgorithmFrame(tk.Frame):
                     self.canvas.final_path_visual(visuals[index][1], visuals[index][2])
 
             self.next_step_index += 1
-            self.after(1000 - (10 * speed), lambda: self.run_visuals_automatic(explanations, visuals, self.next_step_index, speed))
+            self.after(math.floor(101 / speed), lambda: self.run_visuals_automatic(explanations, visuals, self.next_step_index, speed))
 
     def run_visuals_man(self):
         self.run_visuals_manual(self.explanations, self.visuals, self.next_step_index)

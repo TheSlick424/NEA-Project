@@ -212,17 +212,17 @@ class AStarAlgorithmFrame(tk.Frame):
 
             if visuals[index] is not None:
                 if visuals[index][0] == "New shortest node":
-                    self.canvas.new_shortest_node_visual_rand(visuals[index][1])
+                    self.canvas.new_shortest_node_visual(visuals[index][1])
                 elif visuals[index][0] == "Checking path":
-                    self.canvas.checking_path_visual_rand(visuals[index][1], visuals[index][2])
+                    self.canvas.checking_path_visual(visuals[index][1], visuals[index][2])
                 elif visuals[index][0] == "Checked shortest node":
-                    self.canvas.checked_shortest_node_visual_rand(visuals[index][1])
+                    self.canvas.checked_shortest_node_visual(visuals[index][1])
                 elif visuals[index][0] == "Checked path":
-                    self.canvas.checked_path_visual_rand(visuals[index][1], visuals[index][2])
+                    self.canvas.checked_path_visual(visuals[index][1], visuals[index][2])
                 elif visuals[index][0] == "Final path start":
-                    self.canvas.final_path_start_visual_rand(visuals[index][1])
+                    self.canvas.final_path_start_visual(visuals[index][1])
                 elif visuals[index][0] == "Final path":
-                    self.canvas.final_path_visual_rand(visuals[index][1], visuals[index][2])
+                    self.canvas.final_path_visual(visuals[index][1], visuals[index][2])
 
             self.next_step_index += 1
             self.after(math.floor(101 / speed), lambda: self.run_visuals_automatic(explanations, visuals, self.next_step_index, speed))
@@ -240,15 +240,15 @@ class AStarAlgorithmFrame(tk.Frame):
 
             if visuals[index] is not None:
                 if visuals[index][0] == "New shortest node":
-                    self.canvas.new_shortest_node_visual_rand(visuals[index][1])
+                    self.canvas.new_shortest_node_visual(visuals[index][1])
                 elif visuals[index][0] == "Checking path":
-                    self.canvas.checking_path_visual_rand(visuals[index][1], visuals[index][2])
+                    self.canvas.checking_path_visual(visuals[index][1], visuals[index][2])
                 elif visuals[index][0] == "Checked shortest node":
-                    self.canvas.checked_shortest_node_visual_rand(visuals[index][1])
+                    self.canvas.checked_shortest_node_visual(visuals[index][1])
                 elif visuals[index][0] == "Checked path":
-                    self.canvas.checked_path_visual_rand(visuals[index][1], visuals[index][2])
+                    self.canvas.checked_path_visual(visuals[index][1], visuals[index][2])
                 elif visuals[index][0] == "Final path start":
-                    self.canvas.final_path_start_visual_rand(visuals[index][1])
+                    self.canvas.final_path_start_visual(visuals[index][1])
                 elif visuals[index][0] == "Final path":
-                    self.canvas.final_path_visual_rand(visuals[index][1], visuals[index][2])
+                    self.canvas.final_path_visual(visuals[index][1], visuals[index][2])
             self.next_step_index += 1
