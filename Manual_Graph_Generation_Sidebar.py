@@ -524,33 +524,6 @@ class AStarAlgorithmFrame(tk.Frame):
                                               command= self.run_visuals_auto)
         self.run_algorithm_button.grid(row=2, column=1)
 
-    def run_visuals_auto(self):
-        speed = self.speed_slider.get()
-        self.run_visuals_automatic(self.explanations, self.visuals, self.next_step_index, speed)
-
-    def run_visuals_automatic(self, explanations, visuals, index, speed):
-        if index < len(explanations):
-            if explanations[index] is not None:
-                self.textbox.insert(tk.END, explanations[index])
-                self.textbox.see(tk.END)
-
-            if visuals[index] is not None:
-                if visuals[index][0] == "New shortest node":
-                    self.canvas.new_shortest_node_visual(visuals[index][1])
-                elif visuals[index][0] == "Checking path":
-                    self.canvas.checking_path_visual(visuals[index][1], visuals[index][2])
-                elif visuals[index][0] == "Checked shortest node":
-                    self.canvas.checked_shortest_node_visual(visuals[index][1])
-                elif visuals[index][0] == "Checked path":
-                    self.canvas.checked_path_visual(visuals[index][1], visuals[index][2])
-                elif visuals[index][0] == "Final path start":
-                    self.canvas.final_path_start_visual(visuals[index][1])
-                elif visuals[index][0] == "Final path":
-                    self.canvas.final_path_visual(visuals[index][1], visuals[index][2])
-
-            self.next_step_index += 1
-            self.after(math.floor(101 / speed), lambda: self.run_visuals_automatic(explanations, visuals, self.next_step_index, speed))
-
     def run_visuals_man(self):
         self.run_visuals_manual(self.explanations, self.visuals, self.next_step_index)
 
@@ -574,3 +547,31 @@ class AStarAlgorithmFrame(tk.Frame):
                 elif visuals[index][0] == "Final path":
                     self.canvas.final_path_visual(visuals[index][1], visuals[index][2])
             self.next_step_index += 1
+
+    def run_visuals_auto(self):
+        speed = self.speed_slider.get()
+        self.run_visuals_automatic(self.explanations, self.visuals, self.next_step_index, speed)
+
+    def run_visuals_automatic(self, explanations, visuals, index, speed):
+        speed = self.speed_slider.get()
+        if index < len(explanations):
+            if explanations[index] is not None:
+                self.textbox.insert(tk.END, explanations[index])
+                self.textbox.see(tk.END)
+
+            if visuals[index] is not None:
+                if visuals[index][0] == "New shortest node":
+                    self.canvas.new_shortest_node_visual(visuals[index][1])
+                elif visuals[index][0] == "Checking path":
+                    self.canvas.checking_path_visual(visuals[index][1], visuals[index][2])
+                elif visuals[index][0] == "Checked shortest node":
+                    self.canvas.checked_shortest_node_visual(visuals[index][1])
+                elif visuals[index][0] == "Checked path":
+                    self.canvas.checked_path_visual(visuals[index][1], visuals[index][2])
+                elif visuals[index][0] == "Final path start":
+                    self.canvas.final_path_start_visual(visuals[index][1])
+                elif visuals[index][0] == "Final path":
+                    self.canvas.final_path_visual(visuals[index][1], visuals[index][2])
+
+            self.next_step_index += 1
+            self.after(math.floor(101 / speed), lambda: self.run_visuals_automatic(explanations, visuals, self.next_step_index, speed))

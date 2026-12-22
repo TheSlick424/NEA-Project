@@ -175,7 +175,7 @@ class AStarAlgorithmFrame(tk.Frame):
 
         self.canvas = canvas_frame
 
-        self.rowconfigure(0, weight=5)
+        self.rowconfigure(0, weight=3)
         self.rowconfigure(1, weight=1)
         self.rowconfigure(2, weight=1)
         self.columnconfigure(0, weight=1)
@@ -194,7 +194,7 @@ class AStarAlgorithmFrame(tk.Frame):
         self.speed_slider = tk.Scale(self, from_=1, to=100, orient="horizontal", length=150)
         self.speed_slider.grid(row=1, column=1)
 
-        self.next_step_button = tk.Button(self, text="Next Step", bg="red4", font=("Helvetica", 20),
+        self.next_step_button = tk.Button(self, text="Next Step", bg="gold", font=("Helvetica", 20),
                                           command= self.run_visuals_man)
         self.next_step_button.grid(row=2, column=0)
         self.next_step_index = 0
@@ -208,6 +208,7 @@ class AStarAlgorithmFrame(tk.Frame):
         self.run_visuals_automatic(self.explanations, self.visuals, self.next_step_index, speed)
 
     def run_visuals_automatic(self, explanations, visuals, index, speed):
+        speed = self.speed_slider.get()
         if index < len(explanations):
             if explanations[index] is not None:
                 self.textbox.configure(state= "normal")
